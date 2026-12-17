@@ -1,14 +1,15 @@
-from langchain.chat_models import init_chat_model
+
 from langchain_core.prompts import ChatPromptTemplate
 from langchain_core.output_parsers import StrOutputParser
 from langchain_text_splitters import RecursiveCharacterTextSplitter
 from langchain_core.runnables import RunnablePassthrough,RunnableLambda
+from langchain_ollama import ChatOllama
 import os
 from dotenv import load_dotenv
 load_dotenv()
 
 def get_llm():
-    return init_chat_model("groq:openai/gpt-oss-120b",temperature=0.3)
+    return ChatOllama(model="qwen2.5:1.5b",temperature=0.3)
 
 def split_transcript(transcript:str)->list:
     splitter=RecursiveCharacterTextSplitter(

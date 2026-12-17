@@ -5,6 +5,7 @@ from langchain.chat_models import init_chat_model
 from langchain_core.prompts import ChatPromptTemplate
 from langchain_core.output_parsers import StrOutputParser
 from langchain_core.runnables import RunnableLambda
+from langchain_ollama import ChatOllama
 
 from core.vector_store import (
     build_vector_store,
@@ -22,8 +23,8 @@ FALLBACK_ANSWER = (
 
 
 def get_llm():
-    return init_chat_model(
-        "groq:openai/gpt-oss-120b",
+    return ChatOllama(
+        model="qwen2.5:1.5b",
         temperature=0.3
     )
 

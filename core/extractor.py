@@ -1,5 +1,6 @@
 #Actionable items, decisions, questions
 from langchain.chat_models import init_chat_model
+from langchain_ollama import ChatOllama
 from langchain_core.prompts import ChatPromptTemplate
 from langchain_core.output_parsers import StrOutputParser
 from langchain_core.runnables import RunnableLambda, RunnablePassthrough
@@ -10,7 +11,7 @@ from dotenv import load_dotenv
 load_dotenv()
 
 def get_llm():
-    return init_chat_model("groq:openai/gpt-oss-120b",temperature=0.2)
+    return ChatOllama(model="qwen2.5:1.5b",temperature=0.2)
 
 def build_chain(system_prompt:str):
     llm=get_llm()

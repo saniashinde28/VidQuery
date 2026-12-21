@@ -63,7 +63,8 @@ def build_vector_store(transcript: str) -> Chroma:
         embedding=get_embeddings(),
         ids=[f"chunk_{i + 1:04d}" for i in range(len(docs))],
         collection_name=COLLECTION_NAME,
-        persist_directory=CHROMA_DIR
+        persist_directory=CHROMA_DIR,
+        collection_metadata={"hnsw:space": "cosine"}
     )
 
     print(f"Stored {len(docs)} chunks successfully.")

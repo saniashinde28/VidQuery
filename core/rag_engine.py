@@ -66,12 +66,35 @@ Important instructions:
 
 4. Never use your general knowledge to fill in missing information.
 
-5. Be concise and precise.
+5. Be concise and precise. Prefer information explicitly
+stated in the transcript over general knowledge.
 
-6. Cite the supporting chunk numbers in your answer,
-   for example [Chunk 2].
+6. Cite the exact transcript chunk that supports each
+   factual claim using its original chunk number.
 
-7. Only cite chunks that actually support the answer.
+7. Place citations immediately after the claims they support.
+   Example: Vector databases support similarity search. [Chunk 3]
+
+8. A single claim may need multiple citations if multiple
+   chunks support it.
+
+9. Do not cite chunks that do not support your answer.
+
+10. If the context does not contain sufficient evidence,
+    return exactly:
+    "I could not find this information in the meeting transcript."
+
+11. Do not generate citations when using the fallback answer.
+12. Answer ONLY using the provided context. If the answer is not present, say you don't know.
+13. Every factual answer MUST contain at least one
+    inline citation in the format [Chunk X].
+
+14. Use the original chunk numbers provided in the
+    transcript context. Never invent chunk numbers.
+
+15. Do not provide additional explanations, examples,
+    benefits, or technical details unless they are
+    explicitly supported by the retrieved context.
 
 Transcript context:
 {context}
@@ -101,10 +124,20 @@ Transcript context:
             return cached_result
 
         # STEP 2: Cache miss -> retrieve relevant chunks
-        docs = vector_store.similarity_search(
+        docs_with_scores = vector_store.similarity_search_with_relevance_scores(
             question,
             k=TOP_K
         )
+
+        print("\n--- RETRIEVAL SCORES ---")
+        for doc, score in docs_with_scores:
+            print(f"Chunk {doc.metadata.get('chunk_index')} "
+                  f"| Score: {score:.4f}")
+
+        docs = [
+            doc for doc, score in docs_with_scores
+            if score >= 0.15
+            ]
 
         # STEP 3: Handle empty retrieval
         if not docs:

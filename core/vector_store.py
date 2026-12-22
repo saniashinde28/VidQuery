@@ -4,6 +4,7 @@ import chromadb
 from langchain_chroma import Chroma
 from langchain_huggingface import HuggingFaceEmbeddings
 from langchain_text_splitters import RecursiveCharacterTextSplitter
+from langchain_community.retrievers import BM25Retriever
 
 from langchain_core.documents import Document
 
@@ -89,3 +90,31 @@ def get_retriever(vector_store: Chroma, k: int = 4):
         search_type="similarity",
         search_kwargs={"k": k}
     )
+
+def get_bm25_retriver(vector_store:Chroma,k:int =4):
+    #get existing data from chroma
+    stored_data=vector_store.get(
+        include=["documents","metadatas"]
+    )
+
+    #reconstruct docs
+    docs=[
+        Document(
+            page_content=page_content,
+            metadata=metadata
+        )
+        for page_content,metadata in zip(
+            stored_data["documents"],
+            stored_data["metadatas"]
+        )
+    ]
+
+    if not docs:
+        raise ValueError("No documents found in ChromaDB")
+
+    bm_25_retriever=BM25Retriever.from_documents(
+        docs,
+        k=k
+    )
+
+    return bm_25_retriever

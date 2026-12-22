@@ -35,6 +35,45 @@ def format_docs(docs):
         for doc in docs
     )
 
+def reciprocal_rank_fusion(retrieval_results,k=60,top_k=4):
+    fused_scores={}
+    docs={}
+
+    for results in retrieval_results:
+        for rank,doc in enumerate(results,start=1):
+            # Identify the same chunk across both retrievers
+            chunk_id = (
+                doc.metadata.get("source"),
+                doc.metadata.get("chunk_index")
+            )
+
+            # Fallback if metadata is missing
+            if chunk_id[1] is None:
+                chunk_id = doc.page_content
+
+            # Store the document
+            docs[chunk_id] = doc
+
+            # Calculate RRF score
+            if chunk_id not in fused_scores:
+                fused_scores[chunk_id] = 0
+
+            fused_scores[chunk_id] += 1 / (k + rank)
+
+    # Sort chunks by their combined RRF score
+    ranked_chunks = sorted(
+        fused_scores.items(),
+        key=lambda item: item[1],
+        reverse=True
+    )
+
+    # Return the top K documents
+    final_docs = [
+        docs[chunk_id]
+        for chunk_id, score in ranked_chunks[:top_k]
+    ]
+
+    return final_docs
 
 def create_rag_chain(vector_store):
 
